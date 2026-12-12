@@ -1,0 +1,106 @@
+Apply
+<div class="login-page d-flex align-items-center justify-content-center p-3">
+  <!-- Brillos ambientales decorativos -->
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+
+  <div class="w-100" style="max-width: 420px;">
+    <!-- Encabezado con Identidad Visual -->
+    <header class="text-center mb-5 position-relative">
+      <div class="logo-container mx-auto mb-3">
+        <i class="bi bi-wallet2 fs-1 texto-amarillo"></i>
+      </div>
+      <h1 class="h2 fw-bold texto-blanco font-space">Libro de Administración y Gestión de Tarjetas</h1>
+      <p class="small texto-manzana opacity-75 m-0">
+        <span class="dot-pulse"></span> Gestión inteligente y segura de tus finanzas
+      </p>
+    </header>
+
+    <!-- Tarjeta de Login Principal -->
+    <section class="tarjeta-verde p-4 position-relative overflow-hidden shadow-lg">
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <div class="icon-bg p-2 rounded d-flex">
+          <i class="bi bi-key-fill texto-amarillo"></i>
+        </div>
+        <h2 class="h5 m-0 texto-blanco font-space">Acceso al Sistema</h2>
+      </div>
+
+      <!-- Alerta de Error (Solo se muestra si hay un mensaje) -->
+      @if (errorMessage()) {
+        <div class="alert alert-danger border-0 small py-2 mb-3 bg-danger bg-opacity-10 text-danger text-center animate-in">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ errorMessage() }}
+        </div>
+      }
+
+      <form (submit)="onSubmit(); $event.preventDefault()">
+        <!-- Campo: Correo Electrónico -->
+        <div class="mb-3">
+          <label class="form-label small fw-bold texto-blanco">Correo electrónico</label>
+          <div class="input-group">
+            <span class="input-group-text input-oscuro border-end-0">
+              <i class="bi bi-envelope texto-amarillo"></i>
+            </span>
+            <input type="email" 
+                   class="form-control input-oscuro border-start-0" 
+                   placeholder="ejemplo@tarjetas.com" 
+                   [ngModel]="email()" 
+                   (ngModelChange)="email.set($event)" 
+                   name="email"
+                   [disabled]="loading()">
+          </div>
+        </div>
+
+        <!-- Campo: Contraseña con selector de visibilidad -->
+        <div class="mb-4">
+          <label class="form-label small fw-bold texto-blanco">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text input-oscuro border-end-0">
+              <i class="bi bi-lock texto-amarillo"></i>
+            </span>
+            <input [type]="showPassword() ? 'text' : 'password'" 
+                   class="form-control input-oscuro border-start-0 border-end-0" 
+                   placeholder="••••••••" 
+                   [ngModel]="password()" 
+                   (ngModelChange)="password.set($event)" 
+                   name="password"
+                   [disabled]="loading()">
+            <button type="button" 
+                    class="input-group-text input-oscuro border-start-0" 
+                    (click)="togglePassword()"
+                    [disabled]="loading()">
+              <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opción: Recordar dispositivo -->
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="rememberMe" [disabled]="loading()">
+          <label class="form-check-label small texto-blanco" for="rememberMe">
+            Recordar dispositivo
+          </label>
+        </div>
+
+        <!-- Botón de Acción Principal (Con Spinner de Carga) -->
+        <button type="submit" 
+                class="btn btn-amarillo w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                [disabled]="loading() || !email() || !password()">
+          @if (loading()) {
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>VERIFICANDO...</span>
+          } @else {
+            <span>INICIAR SESIÓN</span>
+            <i class="bi bi-arrow-right"></i>
+          }
+        </button>
+      </form>
+    </section>
+
+    <!-- Pie de página de seguridad -->
+    <footer class="text-center mt-4 opacity-50">
+      <p class="small texto-blanco" style="font-size: 0.75rem;">
+        <i class="bi bi-shield-lock-fill me-1"></i> Conexión segura con Supabase Auth
+      </p>
+    </footer>
+  </div>
+</div>

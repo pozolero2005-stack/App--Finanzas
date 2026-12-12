@@ -1,0 +1,17 @@
+/* Estilos específicos de Movimientos */
+.form-control-sm {
+  font-size: 0.85rem;
+}
+
+/* Asegurar que las pestañas quepan en una fila */
+.tab-btn-mov {
+  font-size: 0.8rem;
+  padding: 8px 4px;
+}
+
+@media (min-width: 400px) {
+  .tab-btn-mov {
+    font-size: 0.85rem;
+    padding: 10px 8px;
+  }
+}

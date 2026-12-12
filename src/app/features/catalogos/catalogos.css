@@ -1,0 +1,49 @@
+.btn-pill {
+  background-color: var(--fondo-tarjeta);
+  color: var(--texto-secundario);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50px;
+  padding: 5px 20px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.btn-pill.active {
+  background-color: var(--amarillo-brillante);
+  color: #121212;
+  border-color: var(--amarillo-brillante);
+  font-weight: bold;
+}
+
+.icon-box {
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+}
+
+.bg-venta { background-color: rgba(118, 199, 44, 0.15); color: var(--borde-manzana); }
+.bg-gasto { background-color: rgba(255, 92, 92, 0.15); color: var(--rojo-gasto); }
+
+.badge-tipo {
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--rojo-gasto);
+  color: white;
+  font-weight: bold;
+}
+
+.badge-tipo.v {
+  background-color: var(--borde-manzana);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.animate-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

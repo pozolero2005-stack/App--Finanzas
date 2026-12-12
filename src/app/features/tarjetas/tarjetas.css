@@ -1,0 +1,57 @@
+.carrusel-cards {
+  scrollbar-width: none;
+}
+.carrusel-cards::-webkit-scrollbar { display: none; }
+
+.card-bancaria {
+  width: 260px;
+  background-color: var(--fondo-tarjeta);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 5px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.card-bancaria.activa {
+  border-color: var(--amarillo-brillante);
+  transform: scale(1.02);
+  background-color: #222;
+}
+
+/* Grilla del Calendario de 7 columnas */
+.calendario-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.dia {
+  background: rgba(255, 255, 255, 0.05);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.dia.hoy {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.dia.corte {
+  background-color: #89dc40 !important;
+  color: #121212 !important;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(137, 220, 64, 0.4);
+}
+
+.dia.pago {
+  background-color: #facc15 !important;
+  color: #121212 !important;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+}

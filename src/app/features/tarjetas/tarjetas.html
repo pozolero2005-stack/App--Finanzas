@@ -1,0 +1,131 @@
+<div class="container-fluid p-3 pb-5">
+  
+  <header class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+      <span class="punto-latido"></span>
+      <h1 class="h4 m-0 fw-bold texto-blanco">Tarjetas</h1>
+    </div>
+    <button class="btn btn-amarillo btn-sm" (click)="mostrarForm.set(!mostrarForm())">
+      <i class="bi" [class.bi-plus-lg]="!mostrarForm()" [class.bi-x-lg]="mostrarForm()"></i>
+      {{ mostrarForm() ? 'Cerrar' : 'Agregar' }}
+    </button>
+  </header>
+
+  <!-- Formulario -->
+  @if (mostrarForm()) {
+    <section class="tarjeta-verde mb-4 shadow animate-in">
+      <div class="row g-2">
+        <div class="col-8">
+          <label class="small fw-bold mb-1 opacity-75">Nombre / Banco</label>
+          <input type="text" class="form-control input-oscuro" [(ngModel)]="fNombre">
+        </div>
+        <div class="col-4">
+          <label class="small fw-bold mb-1 opacity-75">Últimos 4</label>
+          <input type="text" class="form-control input-oscuro" maxlength="4" [(ngModel)]="fUltimosDigitos">
+        </div>
+        <div class="col-12">
+          <label class="small fw-bold mb-1 opacity-75">Tipo</label>
+          <select class="form-select input-oscuro" [(ngModel)]="fTipo">
+            <option value="credito">Crédito</option>
+            <option value="debito">Débito</option>
+          </select>
+        </div>
+        @if (fTipo() === 'credito') {
+          <div class="col-6"><label class="small fw-bold mb-1">Límite ($)</label><input type="number" class="form-control input-oscuro" [(ngModel)]="fLimite"></div>
+          <div class="col-3"><label class="small fw-bold mb-1">Corte</label><input type="number" class="form-control input-oscuro" [(ngModel)]="fCorte"></div>
+          <div class="col-3"><label class="small fw-bold mb-1">Pago</label><input type="number" class="form-control input-oscuro" [(ngModel)]="fPago"></div>
+        } @else {
+          <div class="col-12"><label class="small fw-bold mb-1">Saldo Inicial ($)</label><input type="number" class="form-control input-oscuro" [(ngModel)]="fSaldoInicial"></div>
+        }
+        <button class="btn btn-amarillo mt-3 w-100" (click)="agregarTarjeta()">GUARDAR TARJETA</button>
+      </div>
+    </section>
+  }
+
+  <!-- Carrusel -->
+  <section class="mb-4 d-flex gap-3 overflow-auto pb-2 carrusel-cards no-scrollbar">
+    @for (t of ts.listaTarjetas(); track t.id) {
+      <div class="card-bancaria p-3 flex-shrink-0" 
+           [class.activa]="tarjetaSeleccionada().id === t.id"
+           [style.border-left-color]="t.color"
+           (click)="seleccionarTarjeta(t.id)">
+        <div class="d-flex justify-content-between mb-3">
+          <span class="small fw-bold opacity-75">{{ t.tipo | uppercase }}</span>
+          <i class="bi bi-credit-card fs-5 texto-amarillo"></i>
+        </div>
+        <h3 class="h6 fw-bold mb-1">{{ t.nombre }}</h3>
+        <p class="font-monospace small opacity-50 mb-3">•••• {{ t.ultimos_digitos }}</p>
+        <div class="text-end">
+          <p class="h6 m-0 fw-bold texto-manzana">
+            @if (t.tipo === 'credito') {
+              ${{ (t.limite_credito - (t.saldo_utilizado || 0)) | number:'1.0-0' }}
+            } @else {
+              ${{ t.saldo_inicial | number:'1.0-0' }}
+            }
+          </p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Detalle -->
+  @let actual = tarjetaSeleccionada();
+  @if (actual.id !== 0) {
+    <section class="tarjeta-verde mb-4">
+      <h2 class="h6 mb-4 fw-bold"><i class="bi bi-info-circle me-2 texto-manzana"></i>Detalles de {{ actual.nombre }}</h2>
+
+      @if (actual.tipo === 'credito') {
+        <div class="row g-2 mb-4">
+          <div class="col-6 text-center p-2 bg-dark rounded border border-secondary border-opacity-10">
+            <span class="small opacity-50 d-block">Corte</span>
+            <span class="fw-bold texto-manzana fs-5">{{ actual.dia_corte }}</span>
+          </div>
+          <div class="col-6 text-center p-2 bg-dark rounded border border-secondary border-opacity-10">
+            <span class="small opacity-50 d-block">Pago</span>
+            <span class="fw-bold texto-amarillo fs-5">{{ actual.dia_limite_pago }}</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="opacity-75">Crédito Utilizado</span>
+            <span class="fw-bold">${{ (actual.saldo_utilizado || 0) | number:'1.2-2' }}</span>
+          </div>
+          <div class="progress bg-dark" style="height: 8px;">
+            <div class="progress-bar bg-warning" [style.width.%]="((actual.saldo_utilizado || 0) / actual.limite_credito * 100)"></div>
+          </div>
+          <p class="x-small opacity-50 mt-2">Para abonar o pagar esta tarjeta, ve a la pestaña "Traspaso" en Registro Rápido.</p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold texto-blanco">{{ mesAnioActual() }}</span>
+          <div class="d-flex gap-2 x-small">
+            <span class="texto-manzana fw-bold">● Corte</span>
+            <span class="texto-amarillo fw-bold">● Pago</span>
+          </div>
+        </div>
+
+        <div class="calendario-grid mb-4">
+          @for (diaSem of diasSemana; track $index) {
+            <div class="text-center x-small fw-bold opacity-50 pb-1">{{ diaSem }}</div>
+          }
+          @for (vacio of diasVaciosInicio(); track vacio) {
+            <div></div>
+          }
+          @for (d of diasCalendario(); track d) {
+            <div class="dia" 
+                 [class.corte]="d === actual.dia_corte" 
+                 [class.pago]="d === actual.dia_limite_pago"
+                 [class.hoy]="d === diaHoy">{{ d }}</div>
+          }
+        </div>
+
+      } @else {
+        <div class="text-center py-4">
+          <h2 class="texto-manzana fw-bold m-0">${{ actual.saldo_inicial | number:'1.2-2' }}</h2>
+          <p class="small opacity-50 mt-1">Saldo disponible</p>
+        </div>
+      }
+    </section>
+  }
+</div>

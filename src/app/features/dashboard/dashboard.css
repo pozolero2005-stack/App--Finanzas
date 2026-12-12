@@ -1,0 +1,47 @@
+.menu-negocios {
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: var(--fondo-tarjeta); border: 1px solid var(--borde-manzana);
+  border-radius: 10px; z-index: 100; padding: 5px; margin-top: 5px;
+}
+
+.x-small-text { font-size: 0.6rem; letter-spacing: 0.5px; }
+
+/* Grid de Calendario alineado a 7 columnas */
+.calendario-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendario-dia {
+  background-color: #121212;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 6px;
+  padding: 4px 2px;
+  text-align: center;
+  font-size: 0.65rem;
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.calendario-dia span { font-weight: 700; opacity: 0.8; }
+
+.dia-hoy {
+  border-color: var(--amarillo-brillante) !important;
+  background-color: rgba(250, 204, 21, 0.05);
+}
+
+.dia-hoy span { color: var(--amarillo-brillante); opacity: 1; }
+
+.calendario-dia-vacio { min-height: 40px; }
+
+.mini-montos {
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.55rem;
+  font-weight: 600;
+}

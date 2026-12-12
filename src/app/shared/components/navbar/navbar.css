@@ -1,0 +1,42 @@
+.bg-principal {
+  background-color: #121212;
+  height: 64px;
+}
+
+.border-top-manzana {
+  border-top: 1px solid #76C72C;
+}
+
+.shadow-up {
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.nav-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.6);
+  transition: all 0.2s ease;
+}
+
+.nav-item-btn i {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.nav-item-btn span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Estilo para la opción seleccionada */
+.nav-item-btn.active {
+  color: #FACC15;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+}
+
+.nav-item-btn.active i {
+  transform: scale(1.1);
+}

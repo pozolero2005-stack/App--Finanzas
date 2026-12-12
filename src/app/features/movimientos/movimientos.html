@@ -1,0 +1,230 @@
+<div class="container-fluid p-3 pb-5">
+
+  <!-- Feedback Flotante -->
+  @if (mensajeFeedback().tipo) {
+    <div class="alert alert-{{ mensajeFeedback().tipo }} fixed-top m-3 shadow-lg border-0 animate__animated animate__fadeInDown" style="z-index: 2000;">
+      <i class="bi" [class.bi-check-circle-fill]="mensajeFeedback().tipo === 'success'" [class.bi-exclamation-triangle-fill]="mensajeFeedback().tipo === 'danger'"></i>
+      <span class="ms-2 fw-bold">{{ mensajeFeedback().texto }}</span>
+    </div>
+  }
+
+  <!-- Header -->
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span class="punto-latido"></span>
+    <h1 class="h5 m-0 fw-bold texto-blanco">REGISTRO RÁPIDO</h1>
+  </div>
+
+  <!-- Selector Pestañas Estilo Píldora -->
+  <div class="bg-dark p-1 rounded-pill d-flex mb-4 border border-secondary border-opacity-25 shadow-sm">
+    <button class="btn tab-btn-mov text-nowrap flex-grow-1 rounded-pill border-0" 
+            [class.btn-amarillo]="pestanaActiva() === 'negocio'"
+            [class.tab-inactiva]="pestanaActiva() !== 'negocio'"
+            (click)="pestanaActiva.set('negocio')">
+      <i class="bi bi-shop me-1"></i> Negocio
+    </button>
+    <button class="btn tab-btn-mov text-nowrap flex-grow-1 rounded-pill border-0" 
+            [class.btn-amarillo]="pestanaActiva() === 'personal'"
+            [class.tab-inactiva]="pestanaActiva() !== 'personal'"
+            (click)="pestanaActiva.set('personal')">
+      <i class="bi bi-person me-1"></i> Personal
+    </button>
+    <button class="btn tab-btn-mov text-nowrap flex-grow-1 rounded-pill border-0" 
+            [class.btn-amarillo]="pestanaActiva() === 'traspaso'"
+            [class.tab-inactiva]="pestanaActiva() !== 'traspaso'"
+            (click)="pestanaActiva.set('traspaso')">
+      <i class="bi bi-arrow-left-right me-1"></i> Traspaso
+    </button>
+  </div>
+
+  <!-- SECCIÓN NEGOCIO -->
+  @if (pestanaActiva() === 'negocio') {
+    <div class="animate__animated animate__fadeIn animate__faster">
+      <section class="tarjeta-verde mb-4 shadow-sm">
+        <h6 class="texto-manzana fw-bold mb-3 d-flex align-items-center"><i class="bi bi-cart-check-fill me-2"></i> VENTAS</h6>
+        @for (p of productos(); track p.uid) {
+          <div class="row g-2 mb-3 align-items-start border-bottom border-secondary border-opacity-10 pb-3">
+            <div class="col-5">
+              <label class="x-small opacity-50 d-block mb-1">Producto</label>
+              <input type="text" class="form-control input-oscuro form-control-sm" [ngModel]="p.concepto" (ngModelChange)="actualizarVenta(p.uid, {concepto: $event})">
+            </div>
+            <div class="col-2">
+              <label class="x-small opacity-50 d-block mb-1 text-center">Cant.</label>
+              <input type="number" class="form-control input-oscuro form-control-sm text-center px-1" [ngModel]="p.cantidad" (ngModelChange)="actualizarVenta(p.uid, {cantidad: $event})">
+            </div>
+            <div class="col-3">
+              <label class="x-small opacity-50 d-block mb-1 text-center">Precio</label>
+              <input type="number" class="form-control input-oscuro form-control-sm text-center" [ngModel]="p.precio_unitario" (ngModelChange)="actualizarVenta(p.uid, {precio_unitario: $event})">
+            </div>
+            <div class="col-2 text-end pt-4"><button class="btn btn-outline-danger btn-sm border-0" (click)="quitarFila('venta', p.uid)"><i class="bi bi-trash"></i></button></div>
+          </div>
+        }
+        <button class="btn btn-sm btn-dark texto-manzana w-100 mt-1 border-secondary" (click)="agregarFilaVenta()"><i class="bi bi-plus-lg me-1"></i> Agregar venta</button>
+      </section>
+
+      <section class="tarjeta-verde mb-4 border-danger border-opacity-25 shadow-sm">
+        <h6 class="texto-gasto fw-bold mb-3 d-flex align-items-center"><i class="bi bi-box-arrow-right me-2"></i> GASTOS OPERATIVOS</h6>
+        @for (g of gastosOp(); track g.uid) {
+          <div class="border-bottom border-secondary border-opacity-25 mb-4 pb-3">
+            <div class="row g-2 mb-3">
+              <div class="col-7">
+                <label class="x-small opacity-50 d-block mb-1">Insumo</label>
+                <input type="text" class="form-control input-oscuro form-control-sm" [ngModel]="g.concepto" (ngModelChange)="actualizarGastoNegocio(g.uid, {concepto: $event})">
+              </div>
+              <div class="col-3">
+                <label class="x-small opacity-50 d-block mb-1 text-center">Monto</label>
+                <input type="number" class="form-control input-oscuro form-control-sm text-center" [ngModel]="g.monto_total" (ngModelChange)="actualizarGastoNegocio(g.uid, {monto_total: $event})">
+              </div>
+              <div class="col-2 text-end pt-4"><button class="btn btn-outline-danger btn-sm border-0" (click)="quitarFila('gasto', g.uid)"><i class="bi bi-trash"></i></button></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-12">
+                <div class="d-flex gap-1">
+                  @for (m of metodosPago; track m) {
+                    <button class="btn btn-xs flex-grow-1 text-capitalize border-secondary shadow-sm"
+                            [class.btn-amarillo]="g.metodo_pago === m"
+                            [class.btn-dark]="g.metodo_pago !== m"
+                            (click)="actualizarGastoNegocio(g.uid, {metodo_pago: m})">{{ m }}</button>
+                  }
+                </div>
+              </div>
+              @if (g.metodo_pago === 'credito') {
+                <div class="col-7 mt-2 animate__animated animate__fadeIn animate__faster">
+                  <select class="form-select form-select-sm input-oscuro" [ngModel]="g.tarjeta_id" (ngModelChange)="actualizarGastoNegocio(g.uid, {tarjeta_id: $event})">
+                    <option [ngValue]="null">Tarjeta...</option>
+                    @for (t of tarjetas(); track t.id) {
+                      @if (t.tipo === 'credito') { <option [value]="t.id">{{ t.nombre }} ({{ t.ultimos_digitos }})</option> }
+                    }
+                  </select>
+                </div>
+                <div class="col-5 mt-2 animate__animated animate__fadeIn animate__faster">
+                  <select class="form-select form-select-sm input-oscuro" [ngModel]="g.meses" (ngModelChange)="actualizarGastoNegocio(g.uid, {meses: $event})">
+                    <option [value]="1">1 mes</option>
+                    <option [value]="3">3 MSI</option>
+                    <option [value]="6">6 MSI</option>
+                    <option [value]="12">12 MSI</option>
+                  </select>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        <button class="btn btn-sm btn-dark texto-gasto w-100 mt-1 border-secondary" (click)="agregarFilaGasto()"><i class="bi bi-plus-lg me-1"></i> Agregar gasto</button>
+      </section>
+
+      <section class="tarjeta-verde border-warning mb-5 shadow-lg">
+        <div class="d-flex justify-content-between mb-2"><span class="small opacity-75 text-white">Ventas</span><span class="texto-manzana fw-bold fs-5">${{ totalVendido() | number:'1.2-2' }}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="small opacity-75 text-white">Gastos</span><span class="texto-gasto fw-bold fs-5">${{ totalGastosOp() | number:'1.2-2' }}</span></div>
+        <hr class="border-secondary opacity-25 my-3">
+        <div class="d-flex justify-content-between mb-4"><span class="fw-bold text-white">DINERO LIBRE</span><span class="texto-amarillo h4 m-0 fw-bold">${{ gananciaLibre() | number:'1.2-2' }}</span></div>
+        <button class="btn btn-amarillo w-100 py-3 fw-bold shadow transition-all" (click)="guardarMovimiento()" [disabled]="cargando()">
+          @if (cargando()) { <span class="spinner-border spinner-border-sm me-2"></span> GUARDANDO... } @else { <i class="bi bi-cloud-upload-fill me-2"></i> GUARDAR TURNO }
+        </button>
+      </section>
+    </div>
+  }
+
+  <!-- SECCIÓN PERSONAL -->
+  @if (pestanaActiva() === 'personal') {
+    <div class="tarjeta-verde p-4 shadow-sm animate__animated animate__fadeIn animate__faster">
+      <h6 class="texto-amarillo fw-bold mb-4 d-flex align-items-center"><i class="bi bi-house-heart-fill me-2"></i> GASTO PERSONAL</h6>
+      <div class="mb-3"><label class="small fw-bold mb-2 opacity-75">Concepto</label><input type="text" class="form-control input-oscuro" placeholder="Ej. Mandado" [ngModel]="gastoPerso().concepto" (ngModelChange)="actualizarGastoPersonal({concepto: $event})"></div>
+      <div class="mb-3"><label class="small fw-bold mb-2 opacity-75">Categoría</label><select class="form-select input-oscuro" [ngModel]="gastoPerso().categoria" (ngModelChange)="actualizarGastoPersonal({categoria: $event})"><option>Súper / Despensa</option><option>Casa y Servicios</option><option>Salud</option><option>Transporte</option><option>Otros</option></select></div>
+      <div class="mb-4"><label class="small fw-bold mb-2 opacity-75">Monto Total</label><div class="input-group"><span class="input-group-text input-oscuro border-end-0">$</span><input type="number" class="form-control input-oscuro border-start-0 ps-0" [ngModel]="gastoPerso().monto_total" (ngModelChange)="actualizarGastoPersonal({monto_total: $event})"></div></div>
+      <div class="mb-4">
+        <div class="d-flex gap-2">
+          @for (m of metodosPago; track m) {
+            <button class="btn btn-sm flex-grow-1 text-capitalize border-secondary shadow-sm"
+                    [class.btn-amarillo]="gastoPerso().metodo_pago === m"
+                    [class.btn-dark]="gastoPerso().metodo_pago !== m"
+                    (click)="actualizarGastoPersonal({metodo_pago: m})">{{ m }}</button>
+          }
+        </div>
+      </div>
+      @if (gastoPerso().metodo_pago === 'credito') {
+        <div class="row g-2 mb-4 animate__animated animate__fadeIn animate__faster">
+          <div class="col-8">
+            <select class="form-select input-oscuro" [ngModel]="gastoPerso().tarjeta_id" (ngModelChange)="actualizarGastoPersonal({tarjeta_id: $event})">
+              <option [ngValue]="null">Tarjeta...</option>
+              @for (t of tarjetas(); track t.id) {
+                @if (t.tipo === 'credito') { <option [value]="t.id">{{ t.nombre }} ({{ t.ultimos_digitos }})</option> }
+              }
+            </select>
+          </div>
+          <div class="col-4">
+            <select class="form-select input-oscuro" [ngModel]="gastoPerso().meses" (ngModelChange)="actualizarGastoPersonal({meses: $event})">
+              <option [value]="1">1 mes</option>
+              <option [value]="3">3 MSI</option>
+              <option [value]="6">6 MSI</option>
+              <option [value]="12">12 MSI</option>
+            </select>
+          </div>
+          <div class="col-12 mt-2"><div class="alert btn-dark border-secondary border-opacity-25 py-2 text-center m-0"><small class="opacity-75">Cuota mensual: </small><span class="texto-amarillo fw-bold">${{ (gastoPerso().pago_mensual || 0) | number:'1.2-2' }}</span></div></div>
+        </div>
+      }
+      <button class="btn btn-amarillo w-100 py-3 fw-bold shadow" (click)="guardarMovimiento()" [disabled]="cargando() || !gastoPerso().monto_total">
+        @if (cargando()) { <span class="spinner-border spinner-border-sm me-2"></span> GUARDANDO... } @else { <i class="bi bi-heart-fill me-2"></i> REGISTRAR GASTO }
+      </button>
+    </div>
+  }
+
+  <!-- SECCIÓN TRASPASO -->
+  @if (pestanaActiva() === 'traspaso') {
+    <div class="tarjeta-verde p-4 shadow-sm animate__animated animate__fadeIn animate__faster">
+      <h6 class="texto-amarillo fw-bold mb-4 d-flex align-items-center"><i class="bi bi-arrow-left-right me-2"></i> TRASPASO / PAGO TARJETA</h6>
+      
+      <!-- Origen -->
+      <div class="mb-4">
+        <label class="small fw-bold mb-2 opacity-75">Origen (De dónde sale el dinero)</label>
+        <div class="d-flex gap-2">
+          @for (m of metodosOrigen; track m) {
+            <button class="btn btn-sm flex-grow-1 text-capitalize border-secondary shadow-sm"
+                    [class.btn-amarillo]="traspasoForm().origen === m"
+                    [class.btn-dark]="traspasoForm().origen !== m"
+                    (click)="actualizarTraspaso({origen: m})">{{ m }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- Destino -->
+      <div class="mb-4">
+        <label class="small fw-bold mb-2 opacity-75">Destino (A dónde va el dinero)</label>
+        <div class="d-flex gap-2">
+          @for (m of metodosDestino; track m) {
+            <button class="btn btn-sm flex-grow-1 text-capitalize border-secondary shadow-sm" 
+                    [class.btn-amarillo]="traspasoForm().destino === m" 
+                    [class.btn-dark]="traspasoForm().destino !== m"
+                    [disabled]="traspasoForm().origen === m"
+                    (click)="actualizarTraspaso({destino: m})">{{ m }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- Detalle Crédito -->
+      @if (traspasoForm().destino === 'credito') {
+        <div class="mb-4 animate__animated animate__fadeIn">
+          <label class="small fw-bold mb-2 opacity-75">Seleccionar Tarjeta a Pagar</label>
+          <select class="form-select input-oscuro" [ngModel]="traspasoForm().tarjeta_id" (ngModelChange)="actualizarTraspaso({tarjeta_id: $event})">
+            <option [ngValue]="null">Seleccionar tarjeta...</option>
+            @for (t of tarjetas(); track t.id) {
+              @if (t.tipo === 'credito') { <option [value]="t.id">{{ t.nombre }} ({{ t.ultimos_digitos }})</option> }
+            }
+          </select>
+        </div>
+      }
+
+      <div class="mb-3">
+        <label class="small fw-bold mb-2 opacity-75">Monto ($)</label>
+        <input type="number" class="form-control input-oscuro" placeholder="0.00" [ngModel]="traspasoForm().monto" (ngModelChange)="actualizarTraspaso({monto: $event})">
+      </div>
+
+      <div class="mb-4">
+        <label class="small fw-bold mb-2 opacity-75">Nota opcional</label>
+        <input type="text" class="form-control input-oscuro" placeholder="Ej. Depósito semanal" [ngModel]="traspasoForm().nota" (ngModelChange)="actualizarTraspaso({nota: $event})">
+      </div>
+
+      <button class="btn btn-amarillo w-100 py-3 fw-bold shadow" (click)="guardarMovimiento()" [disabled]="cargando() || traspasoForm().monto <= 0">
+        @if (cargando()) { <span class="spinner-border spinner-border-sm me-2"></span> PROCESANDO... } @else { <i class="bi bi-check-circle-fill me-2"></i> REALIZAR TRASPASO }
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,49 @@
+ # Contexto del Proyecto: Libro de Administración y Gestión de Tarjetas
+
+## 1. Reglas de Comunicación y Enseñanza (MUY IMPORTANTE)
+- Explícame todo de forma muy sencilla, clara y paso a paso, como si se lo explicaras a un niño de 10 años, usando ejemplos de la vida diaria.
+- **NO me des bloques de código a menos que yo te lo pida explícitamente.** Primero explícame qué está pasando, qué estoy haciendo mal o qué debo hacer paso a paso.
+- Verifica siempre que tus respuestas coincidan exactamente con los archivos reales de mi proyecto y con las tablas de mi base de datos. No inventes nombres de archivos ni columnas.
+
+## 2. Descripción de la Aplicación
+- **Nombre:** Libro de Administración y Gestión de Tarjetas (PWA instalable en celular y computadora).
+- **Objetivo:** Llevar el control rápido y privado de ventas, gastos operativos de negocios (ej. barbería, comida nocturna), gastos personales y tarjetas de crédito/débito/efectivo, con cálculos automáticos, auditoría contra estados de cuenta en PDF y resúmenes semanales con IA.
+- **Privacidad multiusuario:** Cada usuario tiene su propia cuenta y ve únicamente sus propios negocios, movimientos y tarjetas. Al iniciar sesión por primera vez registra el nombre de su negocio principal, y después puede agregar más negocios y cambiar entre ellos.
+
+## 3. Tecnologías y Arquitectura
+- **Frontend:** Angular 21 (usando componentes *standalone*, `@if` / `@for`, `inject()`).
+- **Estilos e Íconos:** Bootstrap 5 (`bootstrap.min.css` y `bootstrap.bundle.min.js`) y Bootstrap Icons (`bootstrap-icons.css`), ya configurados en `angular.json`.
+- **Diseño:** Enfoque *Mobile-First* (pensado para usarse con el pulgar en celular con barra inferior fija, y adaptable a pantallas grandes de PC).
+- **Backend / Base de datos:** Supabase (PostgreSQL + Auth + Row Level Security).
+
+## 4. Paleta de Colores y Clases CSS ya configuradas (`src/styles.css`)
+- **Fondo principal:** Negro carbón (`#121212` / `var(--fondo-principal)`).
+- **Fondo de tarjetas:** Negro suave (`#1a1a1a` / `var(--fondo-tarjeta)`).
+- **Bordes:** Verde manzana vibrante (`#76C72C` / `var(--borde-manzana)`).
+- **Botones principales y acentos activos:** Amarillo brillante (`#FACC15` / `var(--amarillo-brillante)`).
+- **Textos:** Blanco puro (`#FFFFFF` / `var(--texto-blanco)`), rojo coral para gastos (`#ff5c5c` / `var(--rojo-gasto)`).
+- **Clases reutilizables disponibles:** `.tarjeta-verde`, `.btn-amarillo`, `.input-oscuro`, `.texto-manzana`, `.texto-amarillo`, `.texto-gasto`.
+
+## 5. Estructura de Base de Datos en Supabase (Ya creada y activa)
+Todas las tablas tienen seguridad RLS activa filtrando por `usuario_id = auth.uid()`.
+
+### Tablas (8):
+1. `negocios`: `id`, `usuario_id`, `nombre`, `descripcion`, `es_principal` (boolean), `activo`.
+2. `tarjetas`: `id`, `usuario_id`, `banco`, `alias`, `ultimos_4`, `tipo` (`'credito' | 'debito' | 'efectivo'`), `limite_credito`, `saldo_inicial`, `dia_corte`, `dia_limite_pago`, `color_hex`, `activa`.
+3. `catalogos`: `id`, `usuario_id`, `negocio_id` (NULL si es personal), `tipo` (`'venta' | 'gasto_operativo' | 'gasto_personal'`), `nombre`, `precio_unitario`.
+4. `ventas`: `id`, `usuario_id`, `negocio_id`, `fecha`, `producto`, `cantidad`, `precio_unitario`, `total` (columna generada `cantidad * precio_unitario`), `metodo_pago` (`'efectivo' | 'debito' | 'transferencia'`), `tarjeta_id`, `notas`.
+5. `gastos_operativos`: `id`, `usuario_id`, `negocio_id`, `fecha`, `concepto`, `cantidad`, `precio_unitario`, `total` (columna generada `cantidad * precio_unitario`), `metodo_pago` (`'efectivo' | 'debito' | 'credito'`), `tarjeta_id`, `es_msi`, `meses_msi`, `notas`.
+6. `gastos_personales`: `id`, `usuario_id`, `fecha`, `concepto`, `categoria`, `monto`, `metodo_pago` (`'efectivo' | 'debito' | 'credito'`), `tarjeta_id`, `es_msi`, `meses_msi`, `conciliado_pdf`, `notas`.
+7. `cuotas_msi`: `id`, `usuario_id`, `tarjeta_id`, `gasto_personal_id`, `gasto_operativo_id`, `concepto`, `numero_cuota`, `total_cuotas`, `monto_cuota`, `fecha_cargo`, `pagada` (se generan automáticamente por trigger al pagar con crédito).
+8. `pagos_tarjetas`: `id`, `usuario_id`, `tarjeta_credito_id`, `cuenta_origen_id`, `fecha_pago`, `mes_correspondiente`, `monto_pagado`, `notas` (al insertar, marca automáticamente como pagadas las cuotas de ese mes).
+
+### Vistas Automáticas (5):
+1. `vista_calendario_diario`: Totales por día (`total_vendido`, `total_gastado`, `dinero_libre`) agrupados por negocio y fecha.
+2. `vista_resumen_anual`: Totales mensuales (`anio`, `mes`, `total_vendido`, `total_gastado`, `dinero_libre`) por negocio.
+3. `vista_pago_tarjetas_mes`: Cargos del mes, abonos realizados y `saldo_pendiente_mes` por tarjeta de crédito.
+4. `vista_saldos_disponibles`: Saldo líquido real actual de cuentas de `'debito'` y `'efectivo'`.
+5. `vista_resumen_semanal_ia`: Comparativa de ventas y gastos de la semana actual vs. semana anterior, dinero libre y `producto_estrella_semana`.
+
+## 6. Estado Actual del Desarrollo
+- **Completado:** Base de datos y RLS en Supabase; instalación de Bootstrap 5 y Bootstrap Icons; estilos globales oscuros en `src/styles.css`.
+- **Siguiente paso:** Configurar rutas (`app.routes.ts`) y barra de navegación inferior (`navbar`, oculta en `/login`), luego conectar el servicio de Supabase y construir las 5 pantallas principales (`login`, `dashboard`, `movimientos`, `tarjetas`, `catalogos`).

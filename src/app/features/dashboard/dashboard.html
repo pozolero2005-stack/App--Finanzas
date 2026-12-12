@@ -1,0 +1,135 @@
+<div class="container-fluid p-3 pb-5">
+  
+  <!-- ENCABEZADO -->
+  <header class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+      <span class="punto-latido"></span>
+      <h1 class="h4 m-0 fw-bold texto-blanco">Resumen</h1>
+    </div>
+    <button class="btn btn-sm btn-outline-danger border-0" routerLink="/login">
+      <i class="bi bi-box-arrow-right fs-5"></i>
+    </button>
+  </header>
+
+  <!-- SELECTOR DE NEGOCIO -->
+  <div class="d-flex gap-2 mb-4 align-items-start">
+    <div class="flex-grow-1 position-relative">
+      <button class="btn w-100 tarjeta-verde d-flex justify-content-between align-items-center py-2" 
+              (click)="menuNegociosAbierto.set(!menuNegociosAbierto())">
+        <span class="small fw-bold">{{ ns.negocioActual()?.nombre || 'Cargando...' }}</span>
+        <i class="bi bi-chevron-down texto-amarillo"></i>
+      </button>
+      @if (menuNegociosAbierto()) {
+        <div class="menu-negocios shadow-lg animate-in">
+          @for (n of ns.listaNegocios(); track n.id) {
+            <button class="btn btn-dark w-100 text-start border-0 small py-2 border-bottom border-secondary border-opacity-10" 
+                    (click)="ns.negocioActivoId.set(n.id); menuNegociosAbierto.set(false)">
+              <i class="bi bi-shop me-2 texto-manzana"></i> {{ n.nombre }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <button class="btn btn-amarillo py-2 shadow-sm" (click)="formNuevoNegocioAbierto.set(!formNuevoNegocioAbierto())">
+      <i class="bi bi-plus-lg"></i>
+    </button>
+  </div>
+
+  <!-- FORMULARIO NUEVO NEGOCIO -->
+  @if (formNuevoNegocioAbierto()) {
+    <div class="tarjeta-verde mb-4 p-3 border-warning animate-in shadow">
+      <label class="small fw-bold mb-2 text-white opacity-75">Nombre del Negocio</label>
+      <div class="d-flex gap-2">
+        <input type="text" class="form-control input-oscuro" [ngModel]="nombreNuevoNegocio()" (ngModelChange)="nombreNuevoNegocio.set($event)" placeholder="Ej. Mi Barbería">
+        <button class="btn btn-amarillo fw-bold" (click)="agregarNegocio()">OK</button>
+      </div>
+    </div>
+  }
+
+  <!-- ASESOR SEMANAL IA -->
+  <section class="tarjeta-verde mb-4 position-relative shadow-sm border-warning border-opacity-25">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-stars texto-amarillo"></i>
+        <h2 class="h6 m-0 fw-bold">ASESOR IA</h2>
+      </div>
+      <button class="btn btn-xs rounded-pill bg-dark border border-warning texto-amarillo px-3 py-1"
+              (click)="analizarConIA()" [disabled]="analizandoIA() || !ns.negocioActivoId()">
+        @if (analizandoIA()) { <span class="spinner-border spinner-border-sm me-1"></span> Analizando... } 
+        @else { <i class="bi bi-play-fill me-1"></i> Analizar }
+      </button>
+    </div>
+    <div class="bg-dark bg-opacity-50 p-3 rounded border border-secondary border-opacity-10">
+      <p class="small m-0 lh-sm text-white opacity-90">{{ consejoIA() }}</p>
+    </div>
+  </section>
+
+  <!-- SALDOS -->
+  <div class="row g-2 mb-4">
+    <div class="col-4"><div class="tarjeta-verde p-2 text-center h-100 border-success border-opacity-25"><i class="bi bi-cash-stack texto-manzana fs-5 mb-1 d-block"></i><p class="small m-0 fw-bold">${{ ds.saldos().efectivo_disponible | number:'1.0-0' }}</p><span class="opacity-50 x-small-text">EFECTIVO</span></div></div>
+    <div class="col-4"><div class="tarjeta-verde p-2 text-center h-100 border-primary border-opacity-25"><i class="bi bi-credit-card texto-amarillo fs-5 mb-1 d-block"></i><p class="small m-0 fw-bold">${{ ds.saldos().debito_disponible | number:'1.0-0' }}</p><span class="opacity-50 x-small-text">DÉBITO</span></div></div>
+    <div class="col-4"><div class="tarjeta-verde p-2 text-center h-100 border-danger border-opacity-25"><i class="bi bi-exclamation-triangle texto-gasto fs-5 mb-1 d-block"></i><p class="small m-0 fw-bold">${{ deudaTotalCredito() | number:'1.0-0' }}</p><span class="opacity-50 x-small-text">DEUDA TC</span></div></div>
+  </div>
+
+  <!-- SELECTOR VISTA -->
+  <div class="bg-dark p-1 rounded-pill d-flex mb-4 border border-secondary border-opacity-10 shadow-sm">
+    <button class="btn flex-grow-1 rounded-pill py-2 border-0" [class.btn-amarillo]="vistaActual() === 'diario'" (click)="vistaActual.set('diario')">Diario</button>
+    <button class="btn flex-grow-1 rounded-pill py-2 border-0" [class.btn-amarillo]="vistaActual() === 'anual'" (click)="vistaActual.set('anual')">Anual</button>
+  </div>
+
+  <!-- VISTA DIARIO CON GRID ALINEADO -->
+  @if (vistaActual() === 'diario') {
+    <section class="tarjeta-verde p-3 shadow-sm animate-in">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 m-0 fw-bold">{{ mesAnioTexto() }}</h3>
+        <div class="btn-group">
+          <button class="btn btn-sm btn-dark border-secondary" (click)="cambiarMes(-1)"><i class="bi bi-chevron-left"></i></button>
+          <button class="btn btn-sm btn-dark border-secondary" (click)="cambiarMes(1)"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Encabezado Días Semana -->
+      <div class="calendario-grid mb-1">
+        @for (sem of diasSemana; track $index) {
+          <div class="text-center x-small-text opacity-50 fw-bold py-1">{{ sem }}</div>
+        }
+      </div>
+
+      <!-- Cuadrícula Días Real -->
+      <div class="calendario-grid">
+        <!-- Espacios vacíos -->
+        @for (v of diasVaciosInicio(); track v) {
+          <div class="calendario-dia-vacio"></div>
+        }
+        <!-- Días con datos -->
+        @for (d of diasCalendario(); track d.num) {
+          <div class="calendario-dia" [class.dia-hoy]="d.hoy">
+            <span class="d-block mb-1">{{ d.num }}</span>
+            <div class="mini-montos">
+              @if(d.v > 0){ <span class="texto-manzana">+{{ d.v | number:'1.0-0' }}</span> }
+              @if(d.g > 0){ <span class="texto-gasto">-{{ d.g | number:'1.0-0' }}</span> }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- VISTA ANUAL -->
+  @if (vistaActual() === 'anual') {
+    <div class="row g-2 animate-in">
+      @for (m of ds.resumenAnual(); track m.mes) {
+        <div class="col-6 mb-2">
+          <div class="tarjeta-verde p-3 shadow-sm h-100 border-opacity-10">
+            <p class="small fw-bold mb-2 border-bottom border-secondary border-opacity-10 pb-1">Mes {{ m.mes }}</p>
+            <div class="d-flex justify-content-between mb-1"><span class="x-small-text opacity-50">Ventas:</span><span class="texto-manzana small fw-bold">${{ m.total_vendido | number:'1.0-0' }}</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="x-small-text opacity-50">Gastos:</span><span class="texto-gasto small fw-bold">${{ m.total_gastado | number:'1.0-0' }}</span></div>
+            <div class="d-flex justify-content-between pt-1 border-top border-secondary border-opacity-10">
+              <span class="x-small-text fw-bold">LIBRE:</span><span class="texto-amarillo small fw-bold">${{ m.margen_libre | number:'1.0-0' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

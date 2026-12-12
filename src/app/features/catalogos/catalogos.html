@@ -1,0 +1,103 @@
+<div class="container-fluid p-3 pb-5">
+
+  <!-- ENCABEZADO -->
+  <header class="d-flex align-items-center gap-2 mb-4">
+    <span class="punto-latido"></span>
+    <h1 class="h4 m-0 fw-bold texto-blanco">Historial de Gastos</h1>
+  </header>
+
+  <!-- BUSCADOR Y FILTROS -->
+  <div class="mb-4">
+    <div class="input-group mb-3 shadow-sm">
+      <span class="input-group-text input-oscuro border-end-0 border-manzana">
+        <i class="bi bi-search texto-amarillo"></i>
+      </span>
+      <input type="text" class="form-control input-oscuro border-start-0 border-manzana" 
+             placeholder="Buscar concepto o categoría..." 
+             [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </div>
+
+    <!-- BOTONES DE FILTRO (Pills) -->
+    <div class="d-flex gap-2 overflow-auto pb-1 no-scrollbar mb-3">
+      <button class="btn btn-pill flex-grow-1" 
+              [class.active]="filtroOrigen() === 'todos'" 
+              (click)="filtroOrigen.set('todos')">Todos</button>
+      <button class="btn btn-pill flex-grow-1" 
+              [class.active]="filtroOrigen() === 'negocio'" 
+              (click)="filtroOrigen.set('negocio')">Negocio</button>
+      <button class="btn btn-pill flex-grow-1" 
+              [class.active]="filtroOrigen() === 'casa'" 
+              (click)="filtroOrigen.set('casa')">Personal</button>
+    </div>
+
+    <!-- RESUMEN DE FILTRADO -->
+    <div class="tarjeta-verde border-warning border-opacity-50 py-2 px-3 d-flex justify-content-between align-items-center shadow-sm animate-in">
+      <span class="small fw-bold opacity-75">TOTAL FILTRADO</span>
+      <span class="texto-amarillo fw-bold h5 m-0">${{ totalFiltrado() | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <!-- LISTADO DE GASTOS -->
+  @if (cargando()) {
+    <div class="text-center py-5 opacity-50">
+      <div class="spinner-border spinner-border-sm texto-manzana me-2"></div>
+      <span class="small">Cargando historial...</span>
+    </div>
+  } @else {
+    <div class="row g-2">
+      @for (g of gastosFiltrados(); track g.id + g.origen) {
+        <div class="col-12">
+          <div class="tarjeta-verde p-3 shadow-sm border-opacity-10 animate-in">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span class="x-small fw-bold opacity-50 text-uppercase d-block mb-1">
+                  {{ g.fecha | date:'d MMM yyyy' }}
+                </span>
+                <h6 class="m-0 fw-bold texto-blanco">{{ g.concepto }}</h6>
+              </div>
+              <div class="text-end">
+                <span class="texto-gasto fw-bold h6 d-block m-0">-${{ g.monto_total | number:'1.2-2' }}</span>
+                <span class="x-small opacity-50">{{ g.metodo_pago }}</span>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <div class="d-flex gap-1 flex-wrap">
+                <!-- Badge de Origen -->
+                <span class="badge rounded-pill bg-dark border border-secondary small py-1 px-2"
+                      [class.border-manzana]="g.origen === 'negocio'"
+                      [class.texto-manzana]="g.origen === 'negocio'">
+                  {{ g.origen === 'negocio' ? 'Negocio' : 'Personal' }}
+                </span>
+                
+                <!-- Badge de Categoría -->
+                <span class="badge rounded-pill bg-dark border border-secondary opacity-75 small py-1 px-2">
+                  {{ g.categoria }}
+                </span>
+
+                <!-- Detalle de Crédito/MSI -->
+                @if (g.metodo_pago === 'credito') {
+                  <span class="badge rounded-pill bg-dark border border-warning texto-amarillo small py-1 px-2">
+                    <i class="bi bi-credit-card-2-back me-1"></i>
+                    {{ g.tarjeta_nombre }} @if(g.meses > 1){ | {{ g.meses }} MSI }
+                  </span>
+                }
+              </div>
+
+              <!-- BOTÓN ELIMINAR -->
+              <button class="btn btn-outline-danger btn-sm border-0 p-1 opacity-75" 
+                      (click)="eliminarGasto(g)">
+                <i class="bi bi-trash fs-5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="text-center py-5 opacity-25">
+          <i class="bi bi-receipt-cutoff fs-1 d-block mb-2"></i>
+          <p class="small">No se encontraron gastos</p>
+        </div>
+      }
+    </div>
+  }
+</div>
