@@ -127,4 +127,26 @@ export class MovimientosService {
   async eliminarRegistro(tabla: string, id: number) {
     return await this.supabase.from(tabla).delete().eq('id', id);
   }
+
+  /**
+   * Elimina todos los movimientos (ventas y gastos operativos) de un día específico
+   * para un negocio determinado.
+   */
+  async eliminarDiaNegocio(negocioId: number, fecha: string) {
+    // 1. Borrar ventas del día
+    const resVentas = await this.supabase
+      .from('ventas')
+      .delete()
+      .eq('negocio_id', negocioId)
+      .eq('fecha', fecha);
+
+    // 2. Borrar gastos operativos del día
+    const resGastos = await this.supabase
+      .from('gastos_negocio')
+      .delete()
+      .eq('negocio_id', negocioId)
+      .eq('fecha', fecha);
+
+    return { resVentas, resGastos };
+  }
 }

@@ -37,3 +37,4 @@ export class CatalogosService {
     return await this.supabase.from('catalogos').update({ activo: false }).eq('id', id);
   }
 }
+  

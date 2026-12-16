@@ -6,6 +6,8 @@ import { NegociosService } from '../../core/services/negocios.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { TarjetasService } from '../../core/services/tarjetas.service';
 import { SupabaseService, EstadisticasFinancieras } from '../../core/services/supabase.service';
+import { MovimientosService } from '../../core/services/movimientos.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,19 +17,28 @@ import { SupabaseService, EstadisticasFinancieras } from '../../core/services/su
   styleUrl: './dashboard.css'
 })
 export class Dashboard implements OnInit {
+  // Inyección de servicios
   public ns = inject(NegociosService);
   public ds = inject(DashboardService);
   private ts = inject(TarjetasService);
   private supabaseSrv = inject(SupabaseService);
+  private movSrv = inject(MovimientosService);
+  private authSrv = inject(AuthService);
 
+  // Estado de la UI
   vistaActual = signal<'diario' | 'anual'>('diario');
   menuNegociosAbierto = signal(false);
   formNuevoNegocioAbierto = signal(false);
   nombreNuevoNegocio = signal('');
   
+  // Estado del Asesor IA
   consejoIA = signal<string>("Presiona el botón para analizar tus números actuales.");
   analizandoIA = signal<boolean>(false);
   
+  // Selección de día para borrado
+  diaSeleccionado = signal<{ fecha: string; num: number; v: number; g: number } | null>(null);
+
+  // Manejo de fechas para navegación
   fechaNavegacion = signal(new Date());
   mesActual = computed(() => this.fechaNavegacion().getMonth() + 1);
   anioActual = computed(() => this.fechaNavegacion().getFullYear());
@@ -38,7 +49,6 @@ export class Dashboard implements OnInit {
   // Calcula cuántos huecos vacíos hay antes del día 1 (Lunes = 0, Domingo = 6)
   diasVaciosInicio = computed(() => {
     const primerDiaMes = new Date(this.anioActual(), this.mesActual() - 1, 1).getDay();
-    // Convertir de Domingo=0 a Lunes=0
     const espacios = (primerDiaMes + 6) % 7;
     return Array.from({ length: espacios }, (_, i) => i);
   });
@@ -68,6 +78,7 @@ export class Dashboard implements OnInit {
       
       return {
         num: diaNum,
+        fechaStr: fechaStr,
         v: registro?.total_vendido || 0,
         g: registro?.total_gastado || 0,
         hoy: hoy.getDate() === diaNum && hoy.getMonth() + 1 === mes && hoy.getFullYear() === anio
@@ -79,6 +90,7 @@ export class Dashboard implements OnInit {
     effect(() => {
       const id = this.ns.negocioActivoId();
       if (id) {
+        this.diaSeleccionado.set(null);
         this.ds.obtenerCalendarioMensual(id, this.mesActual(), this.anioActual());
         this.ds.obtenerResumenAnual(id, this.anioActual());
       }
@@ -91,6 +103,46 @@ export class Dashboard implements OnInit {
       this.ts.cargarTarjetas(),
       this.ds.obtenerSaldosGlobales()
     ]);
+  }
+
+  // --- ACCIÓN DE SALIDA ---
+  async salir() {
+    await this.authSrv.signOut();
+  }
+
+  // --- ACCIONES DE CALENDARIO ---
+  seleccionarDia(dia: { fechaStr: string; num: number; v: number; g: number }) {
+    if (this.diaSeleccionado()?.fecha === dia.fechaStr) {
+      this.diaSeleccionado.set(null);
+    } else {
+      this.diaSeleccionado.set({
+        fecha: dia.fechaStr,
+        num: dia.num,
+        v: dia.v,
+        g: dia.g
+      });
+    }
+  }
+
+  async eliminarDiaSeleccionado() {
+    const dia = this.diaSeleccionado();
+    const idNegocio = this.ns.negocioActivoId();
+    if (!dia || !idNegocio) return;
+
+    const confirmar = confirm(`¿Estás seguro de ELIMINAR permanentemente todas las ventas y gastos del día ${dia.num} de ${this.mesAnioTexto()}?`);
+    
+    if (confirmar) {
+      try {
+        await this.movSrv.eliminarDiaNegocio(idNegocio, dia.fecha);
+        await Promise.all([
+          this.ds.cargarMetricasNegocio(idNegocio, this.anioActual(), this.mesActual()),
+          this.ts.cargarTarjetas()
+        ]);
+        this.diaSeleccionado.set(null);
+      } catch (error) {
+        console.error('Error al eliminar día:', error);
+      }
+    }
   }
 
   async analizarConIA() {
@@ -121,6 +173,7 @@ export class Dashboard implements OnInit {
   }
 
   cambiarMes(delta: number) {
+    this.diaSeleccionado.set(null);
     const nuevaFecha = new Date(this.fechaNavegacion());
     nuevaFecha.setMonth(nuevaFecha.getMonth() + delta);
     this.fechaNavegacion.set(nuevaFecha);

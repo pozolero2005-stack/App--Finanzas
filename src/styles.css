@@ -52,33 +52,49 @@ html, body {
   color: var(--texto-blanco);
 }
 
+/* Ajuste móvil: Botón Amarillo con texto oscuro garantizado */
 .btn-amarillo {
-  background-color: var(--amarillo-brillante);
-  color: #121212;
+  background-color: var(--amarillo-brillante) !important;
+  color: #121212 !important;
   font-weight: 700;
   border: none;
   border-radius: 10px;
   padding: 10px 18px;
-  transition: transform 0.1s ease, background-color 0.2s ease;
+  transition: transform 0.1s ease;
 }
 
-.btn-amarillo:hover, .btn-amarillo:focus {
-  background-color: var(--amarillo-hover);
-  color: #121212;
+.btn-amarillo:focus, .btn-amarillo:active {
+  color: #121212 !important;
+  outline: none;
+  box-shadow: none;
 }
 
-.btn-amarillo:active { transform: scale(0.98); }
+.btn-amarillo:active { 
+  transform: scale(0.96); 
+}
 
+/* Garantiza texto oscuro incluso si el botón está deshabilitado */
+.btn-amarillo:disabled {
+  opacity: 0.6;
+  color: #121212 !important;
+}
+
+/* Ajuste móvil: Input Oscuro con texto claro garantizado */
 .input-oscuro {
   background-color: #1e1e1e !important;
   border: 1px solid var(--borde-manzana) !important;
-  color: var(--texto-blanco) !important;
+  color: #FFFFFF !important;
   border-radius: 10px;
+}
+
+.input-oscuro::placeholder {
+  color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .input-oscuro:focus {
   box-shadow: 0 0 0 0.2rem rgba(118, 199, 44, 0.35) !important;
   border-color: var(--amarillo-brillante) !important;
+  color: #FFFFFF !important;
 }
 
 .texto-manzana { color: var(--borde-manzana); }
@@ -89,10 +105,9 @@ html, body {
 .tab-inactiva {
   color: rgba(255, 255, 255, 0.78) !important;
   opacity: 0.8;
-  transition: all 0.2s ease;
 }
 
-.tab-inactiva:hover {
+.tab-inactiva:active {
   opacity: 1;
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.05);

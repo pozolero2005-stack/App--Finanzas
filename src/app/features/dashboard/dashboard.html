@@ -6,7 +6,8 @@
       <span class="punto-latido"></span>
       <h1 class="h4 m-0 fw-bold texto-blanco">Resumen</h1>
     </div>
-    <button class="btn btn-sm btn-outline-danger border-0" routerLink="/login">
+    <!-- Botón de salida corregido para ejecutar método de Auth -->
+    <button class="btn btn-sm btn-outline-danger border-0" (click)="salir()">
       <i class="bi bi-box-arrow-right fs-5"></i>
     </button>
   </header>
@@ -96,14 +97,17 @@
       </div>
 
       <!-- Cuadrícula Días Real -->
-      <div class="calendario-grid">
+      <div class="calendario-grid mb-3">
         <!-- Espacios vacíos -->
         @for (v of diasVaciosInicio(); track v) {
           <div class="calendario-dia-vacio"></div>
         }
         <!-- Días con datos -->
         @for (d of diasCalendario(); track d.num) {
-          <div class="calendario-dia" [class.dia-hoy]="d.hoy">
+          <div class="calendario-dia" 
+               [class.dia-hoy]="d.hoy"
+               [class.border-warning]="diaSeleccionado()?.fecha === d.fechaStr"
+               (click)="seleccionarDia(d)">
             <span class="d-block mb-1">{{ d.num }}</span>
             <div class="mini-montos">
               @if(d.v > 0){ <span class="texto-manzana">+{{ d.v | number:'1.0-0' }}</span> }
@@ -112,6 +116,18 @@
           </div>
         }
       </div>
+
+      <!-- Acciones de día seleccionado -->
+      @if (diaSeleccionado() && (diaSeleccionado()!.v > 0 || diaSeleccionado()!.g > 0)) {
+        <div class="animate-in bg-dark rounded p-2 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+          <div class="small ps-1">
+            <span class="fw-bold texto-amarillo">{{ diaSeleccionado()!.num }} de {{ mesAnioTexto() }}</span>
+          </div>
+          <button class="btn btn-outline-danger btn-sm border-0 py-1" (click)="eliminarDiaSeleccionado()">
+            <i class="bi bi-trash me-1"></i> Borrar día
+          </button>
+        </div>
+      }
     </section>
   }
 

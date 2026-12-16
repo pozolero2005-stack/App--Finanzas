@@ -15,7 +15,7 @@
   </div>
 
   <!-- Selector Pestañas Estilo Píldora -->
-  <div class="bg-dark p-1 rounded-pill d-flex mb-4 border border-secondary border-opacity-25 shadow-sm">
+  <div class="bg-dark p-1 rounded-pill d-flex mb-3 border border-secondary border-opacity-25 shadow-sm">
     <button class="btn tab-btn-mov text-nowrap flex-grow-1 rounded-pill border-0" 
             [class.btn-amarillo]="pestanaActiva() === 'negocio'"
             [class.tab-inactiva]="pestanaActiva() !== 'negocio'"
@@ -34,6 +34,15 @@
             (click)="pestanaActiva.set('traspaso')">
       <i class="bi bi-arrow-left-right me-1"></i> Traspaso
     </button>
+  </div>
+
+  <!-- Selector de Fecha Global -->
+  <div class="tarjeta-verde mb-4 py-2 px-3 shadow-sm border-opacity-25 animate__animated animate__fadeIn">
+    <div class="d-flex align-items-center justify-content-between">
+      <label class="small fw-bold opacity-75 m-0"><i class="bi bi-calendar3 me-2"></i>Fecha del movimiento</label>
+      <input type="date" class="form-control input-oscuro form-control-sm w-auto border-0 bg-transparent text-white fw-bold" 
+             [ngModel]="fechaSeleccionada()" (ngModelChange)="fechaSeleccionada.set($event)">
+    </div>
   </div>
 
   <!-- SECCIÓN NEGOCIO -->
